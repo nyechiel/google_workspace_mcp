@@ -983,8 +983,9 @@ def get_credentials(
                             )
                             return None
 
-                    # Check scopes after refresh so stale metadata doesn't block valid tokens
-                    if not has_required_scopes(credentials.scopes, required_scopes):
+                    # Check scopes after refresh so stale metadata doesn't block valid tokens.
+                    # Skip when scope metadata is absent (pre-populated credential files).
+                    if credentials.scopes and not has_required_scopes(credentials.scopes, required_scopes):
                         logger.warning(
                             f"[get_credentials] OAuth 2.1 credentials lack required scopes. Need: {required_scopes}, Have: {credentials.scopes}"
                         )
@@ -1178,7 +1179,9 @@ def get_credentials(
 
     # Check scopes after refresh so stale scope metadata doesn't block valid tokens.
     # Uses hierarchy-aware check (e.g. gmail.modify satisfies gmail.readonly).
-    if not has_required_scopes(credentials.scopes, required_scopes):
+    # Skip scope check when scope metadata is absent (e.g. pre-populated credential
+    # files that only contain a refresh_token). The token is valid if refresh succeeded.
+    if credentials.scopes and not has_required_scopes(credentials.scopes, required_scopes):
         logger.warning(
             f"[get_credentials] Credentials lack required scopes. Need: {required_scopes}, Have: {credentials.scopes}. User: '{user_google_email}', Session: '{session_id}'"
         )
